@@ -1,0 +1,436 @@
+schema_version: 1
+id: space-ship
+name: Space Ship
+viewport:
+- 1280
+- 720
+scale: 1
+launch:
+  kind: chrome
+  url: https://whats2000.github.io/ChatGPT-Generate-Game/SpaceShipGameOptimization/index.html
+  window:
+  - 1280
+  - 720
+flags:
+- name: ready
+states:
+  start:
+    identify:
+    - node: core.match
+      params:
+        template: welcome
+        region:
+          x: 340
+          y: 160
+          w: 600
+          h: 66
+    events:
+    - id: begin
+      conditions:
+      - node: core.match
+        params:
+          template: welcome
+          region:
+            x: 340
+            y: 160
+            w: 600
+            h: 66
+      actions:
+      - node: core.key
+        params:
+          key: Enter
+      expect:
+        state: playing
+  playing:
+    identify:
+    - node: core.match
+      params:
+        template: score
+        region:
+          x: 4
+          y: 6
+          w: 110
+          h: 50
+        threshold: 0.8
+    - node: core.match
+      params:
+        template: welcome
+        region:
+          x: 340
+          y: 160
+          w: 600
+          h: 66
+        expect: absent
+        absent_below: 0.6
+    - node: core.match
+      params:
+        template: paused
+        region:
+          x: 465
+          y: 86
+          w: 350
+          h: 60
+        expect: absent
+        absent_below: 0.6
+    - node: core.match
+      params:
+        template: game_over
+        region:
+          x: 526
+          y: 242
+          w: 230
+          h: 60
+        expect: absent
+        absent_below: 0.6
+    events:
+    - id: open_settings
+      conditions:
+      - node: core.flag_is
+        params:
+          name: ready
+          is_set: false
+      actions:
+      - node: core.key
+        params:
+          key: Escape
+      expect:
+        state: paused
+    - id: shoot_row_1
+      conditions:
+      - node: core.flag_is
+        params:
+          name: ready
+      - node: core.match
+        params:
+          template: meteorite
+          region:
+            x: 230
+            y: 60
+            w: 1050
+            h: 184
+          threshold: 0.75
+        as: target
+      actions:
+      - node: core.click
+        params:
+          point:
+            x: 70
+            y: 80
+    - id: shoot_row_2
+      conditions:
+      - node: core.flag_is
+        params:
+          name: ready
+      - node: core.match
+        params:
+          template: meteorite
+          region:
+            x: 230
+            y: 124
+            w: 1050
+            h: 184
+          threshold: 0.75
+        as: target
+      actions:
+      - node: core.click
+        params:
+          point:
+            x: 70
+            y: 216
+    - id: shoot_row_3
+      conditions:
+      - node: core.flag_is
+        params:
+          name: ready
+      - node: core.match
+        params:
+          template: meteorite
+          region:
+            x: 230
+            y: 268
+            w: 1050
+            h: 184
+          threshold: 0.75
+        as: target
+      actions:
+      - node: core.click
+        params:
+          point:
+            x: 70
+            y: 360
+    - id: shoot_row_4
+      conditions:
+      - node: core.flag_is
+        params:
+          name: ready
+      - node: core.match
+        params:
+          template: meteorite
+          region:
+            x: 230
+            y: 412
+            w: 1050
+            h: 184
+          threshold: 0.75
+        as: target
+      actions:
+      - node: core.click
+        params:
+          point:
+            x: 70
+            y: 504
+    - id: shoot_row_5
+      conditions:
+      - node: core.flag_is
+        params:
+          name: ready
+      - node: core.match
+        params:
+          template: meteorite
+          region:
+            x: 230
+            y: 556
+            w: 1050
+            h: 164
+          threshold: 0.75
+        as: target
+      actions:
+      - node: core.click
+        params:
+          point:
+            x: 70
+            y: 648
+  paused:
+    identify:
+    - node: core.match
+      params:
+        template: paused
+        region:
+          x: 465
+          y: 86
+          w: 350
+          h: 60
+    events:
+    - id: mouse_control_on
+      conditions:
+      - node: core.match
+        params:
+          template: switch_off
+          region:
+            x: 782
+            y: 444
+            w: 74
+            h: 50
+        as: switch
+      actions:
+      - node: core.click
+        params:
+          at: result.switch
+      delay_after_ms:
+      - 600
+      - 800
+    - id: always_fire_on
+      conditions:
+      - node: core.match
+        params:
+          template: switch_off
+          region:
+            x: 782
+            y: 490
+            w: 74
+            h: 50
+        as: switch
+      actions:
+      - node: core.click
+        params:
+          at: result.switch
+      delay_after_ms:
+      - 600
+      - 800
+    - id: resume
+      conditions:
+      - node: core.match
+        params:
+          template: switch_on
+          region:
+            x: 782
+            y: 444
+            w: 74
+            h: 50
+      - node: core.match
+        params:
+          template: switch_on
+          region:
+            x: 782
+            y: 490
+            w: 74
+            h: 50
+      actions:
+      - node: core.flag
+        params:
+          name: ready
+          set: true
+      - node: core.key
+        params:
+          key: Enter
+      expect:
+        state: playing
+  game_over:
+    identify:
+    - node: core.match
+      params:
+        template: game_over
+        region:
+          x: 526
+          y: 242
+          w: 230
+          h: 60
+    perceive:
+    - node: core.preprocess
+      as: score_ink
+      params:
+        region:
+          x: 106
+          y: 12
+          w: 42
+          h: 38
+        ops:
+        - op: threshold
+          value: 190
+    - node: core.read_glyphs
+      as: score
+      params:
+        glyphs: score_digits
+        source: result.score_ink
+        region:
+          x: 0
+          y: 0
+          w: 42
+          h: 38
+        metric: jaccard
+        threshold: 0.7
+        max_len: 3
+    - node: core.preprocess
+      as: fire_ink
+      params:
+        region:
+          x: 886
+          y: 314
+          w: 48
+          h: 32
+        ops:
+        - op: threshold
+          value: 190
+    - node: core.read_glyphs
+      as: fire_cost
+      params:
+        glyphs: cost_digits
+        source: result.fire_ink
+        region:
+          x: 0
+          y: 0
+          w: 48
+          h: 32
+        metric: jaccard
+        threshold: 0.7
+        max_len: 3
+    - node: core.preprocess
+      as: shield_ink
+      params:
+        region:
+          x: 886
+          y: 374
+          w: 48
+          h: 32
+        ops:
+        - op: threshold
+          value: 190
+    - node: core.read_glyphs
+      as: shield_cost
+      params:
+        glyphs: cost_digits
+        source: result.shield_ink
+        region:
+          x: 0
+          y: 0
+          w: 48
+          h: 32
+        metric: jaccard
+        threshold: 0.7
+        max_len: 3
+    events:
+    - id: upgrade_fire
+      conditions:
+      - node: core.compare
+        params:
+          left: result.score
+          op: '>='
+          right: result.fire_cost
+      - node: core.match
+        params:
+          template: plus
+          region:
+            x: 766
+            y: 308
+            w: 50
+            h: 44
+        as: plus
+      actions:
+      - node: core.click
+        params:
+          at: result.plus
+      delay_after_ms:
+      - 500
+      - 700
+    - id: upgrade_shield
+      conditions:
+      - node: core.compare
+        params:
+          left: result.score
+          op: '>='
+          right: result.shield_cost
+      - node: core.match
+        params:
+          template: plus
+          region:
+            x: 766
+            y: 368
+            w: 50
+            h: 44
+        as: plus
+      actions:
+      - node: core.click
+        params:
+          at: result.plus
+      delay_after_ms:
+      - 500
+      - 700
+    - id: play_again
+      conditions:
+      - node: core.compare
+        params:
+          left: result.score
+          op: <
+          right: result.fire_cost
+      - node: core.compare
+        params:
+          left: result.score
+          op: <
+          right: result.shield_cost
+      actions:
+      - node: core.key
+        params:
+          key: Enter
+      expect:
+        state: playing
+limits:
+  stuck_repeats: 12
+settings:
+  humanize:
+    move_ms:
+    - 60
+    - 200
+    dwell_ms:
+    - 10
+    - 40
+    extra_pause_chance: 0
